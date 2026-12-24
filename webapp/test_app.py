@@ -17,7 +17,7 @@ def test_research_page_uses_committed_test_results():
     assert data["dataset"] == {"pairs": 242547, "satellites": 14, "boundary_excluded": 28, "features": 13}
     assert data["test"]["samples"] == 36382
     assert data["test"]["positives"] == 3095
-    assert data["test"]["pr_auc"] == pytest.approx(0.2990550442)
+    assert data["test"]["pr_auc"] == pytest.approx(0.2989961384)
 
 
 def test_tle_sample_is_original_source_and_parses_to_model_features():

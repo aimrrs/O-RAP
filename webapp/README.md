@@ -1,23 +1,46 @@
-# O-RAP research interface
+# O-RAP Research Interface
 
-The interface has three pages: Prediction, Research, and About. It uses the repository's saved orbital-only XGBoost model and Platt calibrator, and reads research summaries from the committed output files. It does not retrain or modify the research pipeline.
+The O-RAP web interface provides three pages: Prediction, Research, and About.
 
-## Run locally
+It uses the repository's saved orbital-only XGBoost model and Platt calibrator. It reads existing research outputs and does not retrain or modify the research pipeline.
 
-From the repository root, create the app-local environment, install the project dependencies, and start the server:
+## Run Locally
 
-```powershell
-python -m venv webapp/.venv
-webapp/.venv/Scripts/python.exe -m pip install -r requirements.txt
-webapp/.venv/Scripts/python.exe webapp/app.py
+From the repository root, activate the project environment and start the application:
+
+```bash
+source .venv/bin/activate
+python webapp/app.py
 ```
 
-Open <http://127.0.0.1:8000>. To use another local port, pass it as an argument, for example `python webapp/app.py 8080`.
+Open http://127.0.0.1:8000 in your browser.
 
-The Prediction page accepts a standard two-line TLE. You can paste your own set or load an example using the original TLE lines stored in the repository's historical GP records. O-RAP parses the same 13 orbital features used by the orbital-only research model, then runs the committed estimator and Platt calibrator. The flag uses the F1 threshold selected on the validation partition and reported in `results/modeling/experiments/orbital_only_analysis/orbital_only_analysis_configuration.json`.
+To use another local port:
 
-Navigation uses clean paths: `/`, `/research`, and `/about`. There is no hash-based page routing.
+```bash
+python webapp/app.py 8080
+```
+
+## Prediction
+
+The Prediction page accepts a standard two-line TLE. You can paste your own TLE or load an example from the historical GP records stored in the repository.
+
+The application extracts the 13 orbital features used by the orbital-only research model and applies the saved estimator and Platt calibrator.
+
+The classification threshold is selected using the validation partition. Its configuration is stored at:
+
+`results/experiments/06_orbital_only_analysis/orbital_only_analysis_configuration.json`
+
+## Navigation
+
+The application uses the following routes:
+
+- `/` — Prediction
+- `/research` — Research
+- `/about` — About
 
 ## Interpretation
 
-The model estimates the chance that a source record is associated with more than 1 km of disagreement between successive TLE-based SGP4 position estimates in the study's comparison. This is a research result, not a measure of independently observed physical orbit error, collision risk, or operational safety.
+The model estimates the likelihood of more than 1 km of disagreement between successive TLE-derived SGP4 position estimates in the study's comparison.
+
+This is a research result, not a measurement of independently observed physical orbit error, collision risk, or operational safety.

@@ -15,10 +15,10 @@ from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
 WEB_ROOT = Path(__file__).resolve().parent
-MODEL_DIR = ROOT / "results" / "modeling" / "experiments" / "models"
-ORBITAL_RESULTS = ROOT / "results" / "modeling" / "experiments" / "orbital_only_analysis"
+MODEL_DIR = ROOT / "results" / "models"
+ORBITAL_RESULTS = ROOT / "results" / "experiments" / "06_orbital_only_analysis"
 
-# Keep this order synchronized with src/analyze_orbital_only_orap.py.
+# Keep this order synchronized with src/experiments/06_orbital_only_analysis.py.
 FEATURES = [
     "mean_motion", "eccentricity", "inclination", "raan",
     "argument_of_pericenter", "mean_anomaly", "bstar",
@@ -211,12 +211,12 @@ def read_csv(path: Path) -> list[dict]:
 def research_data() -> dict:
     config = json.loads((ORBITAL_RESULTS / "orbital_only_analysis_configuration.json").read_text(encoding="utf-8"))
     calibrated = config["test_metrics_calibrated"]
-    model_rows = read_csv(ROOT / "results" / "final_tables" / "table_02_model_comparison.csv")
+    model_rows = read_csv(ROOT / "results" / "experiments" / "09_research_tables" / "table_02_model_comparison.csv")
     orbital_rows = read_csv(ORBITAL_RESULTS / "orbital_only_per_satellite.csv")
-    dataset_summary = read_csv(ROOT / "results" / "final_tables" / "table_01_dataset_split.csv")
-    split_summary = read_csv(ROOT / "results" / "final_tables" / "table_01_dataset_split.csv")
-    loso = json.loads((ROOT / "results" / "modeling" / "experiments" / "loso" / "loso_pooled_metrics.json").read_text(encoding="utf-8"))
-    thresholds = read_csv(ROOT / "results" / "final_tables" / "table_06_threshold_sensitivity.csv")
+    dataset_summary = read_csv(ROOT / "results" / "experiments" / "09_research_tables" / "table_01_dataset_split.csv")
+    split_summary = read_csv(ROOT / "results" / "experiments" / "09_research_tables" / "table_01_dataset_split.csv")
+    loso = json.loads((ROOT / "results" / "experiments" / "07_loso_evaluation" / "loso_pooled_metrics.json").read_text(encoding="utf-8"))
+    thresholds = read_csv(ROOT / "results" / "experiments" / "09_research_tables" / "table_06_threshold_sensitivity.csv")
     calibration = read_csv(ORBITAL_RESULTS / "orbital_only_calibration_metrics.csv")
     retained_pairs = sum(int(row["Samples"]) for row in dataset_summary if row["Partition"] != "Boundary-excluded pairs")
     boundary_excluded = next((int(row["Samples"]) for row in dataset_summary if row["Partition"] == "Boundary-excluded pairs"), 0)

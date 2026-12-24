@@ -1,0 +1,50 @@
+{
+    "model": "orbital_only_xgboost",
+    "features": [
+        "mean_motion",
+        "eccentricity",
+        "inclination",
+        "raan",
+        "argument_of_pericenter",
+        "mean_anomaly",
+        "bstar",
+        "mean_motion_dot",
+        "mean_motion_ddot",
+        "semimajor_axis",
+        "orbital_period",
+        "apoapsis",
+        "periapsis"
+    ],
+    "calibration": "Platt scaling",
+    "calibration_training_partition": "validation",
+    "calibration_test_partition": "test",
+    "platt_coefficient": 1.0790202617645264,
+    "platt_intercept": -3.0628390312194824,
+    "validation_selected_f1_threshold": 0.17802810668945312,
+    "test_metrics_raw": {
+        "samples": 36382,
+        "positives": 3095,
+        "positive_rate_percent": 8.50695398823594,
+        "pr_auc": 0.2989961383846457,
+        "brier_score": 0.31079089641571045,
+        "log_loss": 0.8868643045425415,
+        "precision": 0.15742675022765013,
+        "recall": 0.9495961227786753,
+        "f1": 0.27007902959014884,
+        "threshold": 0.5,
+        "roc_auc": 0.8244602420628001
+    },
+    "test_metrics_calibrated": {
+        "samples": 36382,
+        "positives": 3095,
+        "positive_rate_percent": 8.50695398823594,
+        "pr_auc": 0.2989961383846457,
+        "brier_score": 0.07202591001987457,
+        "log_loss": 0.2423742711544037,
+        "precision": 0.2249599358974359,
+        "recall": 0.725686591276252,
+        "f1": 0.3434513341998624,
+        "threshold": 0.17802810668945312,
+        "roc_auc": 0.8244602420628001
+    }
+}

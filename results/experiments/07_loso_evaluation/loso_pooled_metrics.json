@@ -1,0 +1,14 @@
+{
+  "samples": 36382,
+  "positives": 3095,
+  "positive_rate_percent": 8.50695398823594,
+  "raw_pr_auc": 0.2802155413270381,
+  "raw_roc_auc": 0.8032884028670612,
+  "calibrated_pr_auc": 0.14185270313893814,
+  "calibrated_roc_auc": 0.7319433916213003,
+  "calibrated_brier_score": 0.08206909094965822,
+  "calibrated_log_loss": 0.27762908224968647,
+  "calibrated_precision": 0.17804551539491298,
+  "calibrated_recall": 0.6445880452342488,
+  "calibrated_f1": 0.279020979020979
+}

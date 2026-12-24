@@ -28,4 +28,9 @@ dist/
 .idea/
 .vscode/
 Thumbs.db
-Desktop.ini
+Desktop.ini.DS_Store
+
+# Large generated research datasets (kept locally, not tracked by Git)
+results/experiments/01_dataset_construction/consecutive_tle_labeled_dataset.csv
+results/experiments/02_metadata_correction/consecutive_tle_labeled_dataset_v2.csv
+results/experiments/03_chronological_splitting/train.csv

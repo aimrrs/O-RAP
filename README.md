@@ -2,103 +2,117 @@
 
 ## Orbital Reliability Assessment and Prediction
 
-O-RAP is a machine-learning research framework that investigates the reliability of SGP4-based orbital predictions using historical Two-Line Element (TLE) data.
+O-RAP is a machine-learning research framework investigating the reliability of SGP4-based orbital predictions using historical Two-Line Element (TLE) data.
 
-The v2.0 research evaluates whether TLE-derived orbital characteristics can help estimate the risk of significant position disagreement between consecutive TLE records.
+The research evaluates whether orbital characteristics can help estimate the risk of significant position disagreement between consecutive TLE-derived SGP4 position estimates.
 
-## Research Scope
+## Research Overview
 
-- **Satellites:** 14 satellites
-- **Input data:** Historical General Perturbations (GP) element records in JSON format
-- **Orbit propagation:** SGP4
-- **Reference frame:** TEME
-- **Primary disagreement threshold:** 1 km
-- **Machine learning:** XGBoost and Logistic Regression
-- **Evaluation:** Chronological holdout and Leave-One-Satellite-Out (LOSO)
-- **Probability calibration:** Platt scaling
+| Component | Description |
+|---|---|
+| Satellites | 14 |
+| Dataset | 242,575 consecutive TLE pairs |
+| Positive labels | 19,827 |
+| Negative labels | 222,748 |
+| Orbit propagation | SGP4 |
+| Reference frame | TEME |
+| Primary threshold | 1 km |
+| Models | XGBoost, Logistic Regression |
+| Evaluation | Chronological holdout, LOSO |
+| Calibration | Platt scaling |
 
-## Methodology
+**Scientific qualification:** The labels represent disagreement between two TLE-derived SGP4 position estimates. They are not independently measured physical orbit errors.
 
-The framework constructs pairs from consecutive distinct TLE epochs for each satellite.
+## Research Method
 
-For each pair, the older TLE is propagated to the newer TLE's epoch. Its predicted position is compared with the position obtained by propagating the newer TLE at that same epoch.
+For each satellite, consecutive distinct TLE epochs are paired. The older TLE is propagated to the newer TLE's epoch and compared with the newer TLE propagated at that same epoch.
 
-The resulting three-dimensional position disagreement is used to construct a binary reliability label:
+A binary label is assigned using the resulting 3D position disagreement:
 
-- **Reliable (0):** Position disagreement is at or below 1 km.
-- **Unreliable (1):** Position disagreement exceeds 1 km.
+- **Reliable (0):** Disagreement at or below 1 km.
+- **Unreliable (1):** Disagreement above 1 km.
 
-**Scientific qualification:** These labels represent disagreement between two TLE-derived SGP4 position estimates. They are not independently measured physical orbit errors.
-
-## Dataset
-
-- 14 satellites
-- 242,575 consecutive TLE pairs
-- 19,827 positive labels
-- 222,748 negative labels
-- 13 orbital features and one retrospective interval feature
-
-The dataset is partitioned chronologically using unique TLE epochs per satellite:
-
-- Training: earliest 70%
-- Validation: next 15%
-- Testing: latest 15%
-
-Pairs crossing partition boundaries are excluded to prevent shared TLE epochs between splits.
-
-## Machine Learning and Evaluation
-
-The research evaluates:
-
-- XGBoost classification
-- Logistic Regression baseline
-- Orbital-only and interval-inclusive feature configurations
-- Chronological test performance
-- Leave-One-Satellite-Out generalization
-- Probability calibration
-- Threshold sensitivity
-
-The orbital-only configuration excludes the interval feature because the interval between consecutive TLE records is known only after the newer record becomes available. Therefore, interval-inclusive experiments are retrospective comparisons rather than strictly pre-use predictions.
+The research compares orbital-only features with an interval-inclusive configuration. The interval feature is retrospective because it is known only when the newer TLE becomes available.
 
 ## Repository Structure
 
-- `data/raw/` - Original satellite GP history records
-- `data/processed/` - Processed consecutive TLE pairs
-- `src/` - Data processing, validation, modeling and analysis scripts
-- `results/consecutive_tle_pipeline/` - Pipeline outputs
-- `results/modeling/` - Model experiments and evaluation results
-- `results/consecutive_sgp4_validation/` - SGP4 validation
-- `results/consecutive_pair_audit/` - Pair construction audit
-- `results/consecutive_pair_interval_audit/` - Interval audit
-- `results/data_audit/` - Raw data audit
-- `results/tle_forensic_audit/` - Forensic analysis
-- `results/figures/` - Research figures
-- `results/final_tables/` - Final research tables
-- `README.md` - Project documentation
-- `requirements.txt` - Python dependencies
+```text
+O-RAP/
+├── data/
+│   ├── raw/
+│   └── processed/
+├── src/
+│   ├── experiments/
+│   ├── audits/
+│   ├── validation/
+│   └── run_all_experiments.py
+├── results/
+│   ├── research_findings/
+│   │   ├── tables/
+│   │   ├── figures/
+│   │   └── summaries/
+│   ├── experiments/
+│   │   ├── 01_dataset_construction/
+│   │   ├── 02_metadata_correction/
+│   │   ├── 03_chronological_splitting/
+│   │   ├── 04_feature_extraction/
+│   │   ├── 05_model_comparison/
+│   │   ├── 06_orbital_only_analysis/
+│   │   ├── 07_loso_evaluation/
+│   │   ├── 08_threshold_sensitivity/
+│   │   ├── 09_research_tables/
+│   │   └── 10_research_figures/
+│   ├── audits/
+│   └── models/
+├── webapp/
+├── README.md
+└── requirements.txt
+```
 
-## Reproducibility
+## Setup
 
-The repository includes:
-
-- Raw TLE-derived datasets
-- Consecutive-pair construction scripts
-- SGP4 validation and audit scripts
-- Feature extraction and chronological splitting
-- Model training and evaluation scripts
-- LOSO and threshold sensitivity experiments
-- Generated research figures and result tables
-
-Install dependencies using:
+Python 3 and the required dependencies are needed.
 
 ```bash
+python -m venv .venv
+source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-Run the relevant scripts from the repository root.
+## Experiments
+
+The numbered scripts under `src/experiments/` represent the research workflow, from dataset construction through research figure generation.
+
+To execute all ten stages:
+
+```bash
+python src/run_all_experiments.py
+```
+
+**Warning:** This runner executes the full workflow and regenerates experiment outputs and models. It is not required for normal repository browsing. Existing research results should be backed up before intentionally rerunning the workflow.
+
+Optional audit and validation scripts are available under `src/audits/` and `src/validation/`.
+
+## Research Outputs
+
+- `results/research_findings/tables/` — Curated research tables.
+- `results/research_findings/figures/` — Curated research figures.
+- `results/experiments/` — Outputs and intermediate artifacts from individual experiment stages.
+- `results/models/` — Saved trained models and calibration artifacts.
+- `results/audits/` — Audit outputs.
+
+## Reproducibility
+
+The repository preserves the data-processing, feature-extraction, modeling, evaluation, audit and validation workflows, together with generated research artifacts.
+
+Install dependencies using `requirements.txt`. Run the experiment workflow from the repository root when a complete regeneration is intended.
 
 ## Project Status
 
-O-RAP v2.0 contains the expanded 14-satellite consecutive-TLE research workflow, model evaluation, validation evidence, and publication figures and tables.
+O-RAP v2.0 contains the expanded 14-satellite consecutive-TLE research workflow, model evaluations, validation evidence, and publication-ready tables and figures.
 
-The research is exploratory. Its position-disagreement labels should not be interpreted as ground-truth physical orbit prediction errors.
+The framework is intended for research into TLE-derived prediction disagreement. Its outputs should not be interpreted as ground-truth physical orbit error or as a replacement for SGP4.
+
+## Citation
+
+If you use this work, please cite the O-RAP research paper. Publication details will be added when available.
