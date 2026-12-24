@@ -1,3 +1,5 @@
 results/consecutive_tle_pipeline/consecutive_tle_labeled_dataset.csv filter=lfs diff=lfs merge=lfs -text
 results/consecutive_tle_pipeline/consecutive_tle_labeled_dataset_v2.csv filter=lfs diff=lfs merge=lfs -text
 results/modeling/splits/train.csv filter=lfs diff=lfs merge=lfs -text
+data/raw/iss_25544_gp_history.json filter=lfs diff=lfs merge=lfs -text
+data/processed/consecutive_tle_pairs.csv filter=lfs diff=lfs merge=lfs -text
