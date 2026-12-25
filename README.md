@@ -44,28 +44,29 @@ O-RAP/
 │   ├── raw/
 │   └── processed/
 ├── src/
+│   ├── dataset/
 │   ├── experiments/
+│   ├── reporting/
 │   ├── audits/
 │   ├── validation/
 │   └── run_all_experiments.py
 ├── results/
-│   ├── research_findings/
-│   │   ├── tables/
-│   │   ├── figures/
-│   │   └── summaries/
-│   ├── experiments/
+│   ├── dataset/
 │   │   ├── 01_dataset_construction/
 │   │   ├── 02_metadata_correction/
 │   │   ├── 03_chronological_splitting/
-│   │   ├── 04_feature_extraction/
+│   │   └── 04_feature_extraction/
+│   ├── experiments/
 │   │   ├── 05_model_comparison/
 │   │   ├── 06_orbital_only_analysis/
 │   │   ├── 07_loso_evaluation/
-│   │   ├── 08_threshold_sensitivity/
-│   │   ├── 09_research_tables/
-│   │   └── 10_research_figures/
-│   ├── audits/
-│   └── models/
+│   │   └── 08_threshold_sensitivity/
+│   ├── reporting/
+│   │   ├── tables/
+│   │   └── figures/
+│   ├── models/
+│   └── audits/
+├── docs/
 ├── webapp/
 ├── README.md
 └── requirements.txt
@@ -81,9 +82,15 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-## Experiments
+## Research Workflow
 
-The numbered scripts under `src/experiments/` represent the research workflow, from dataset construction through research figure generation.
+The ten numbered stages are organized into three phases:
+
+| Phase | Stages | Purpose |
+|---|---|---|
+| Dataset Preparation | 01–04 | Dataset construction, metadata correction, chronological splitting, and feature extraction |
+| Research Experiments | 05–08 | Model comparison, orbital-only analysis, LOSO evaluation, and threshold sensitivity |
+| Reporting | 09–10 | Generation of research tables and figures |
 
 To execute all ten stages:
 
@@ -97,11 +104,12 @@ Optional audit and validation scripts are available under `src/audits/` and `src
 
 ## Research Outputs
 
-- `results/research_findings/tables/` — Curated research tables.
-- `results/research_findings/figures/` — Curated research figures.
-- `results/experiments/` — Outputs and intermediate artifacts from individual experiment stages.
+- `results/dataset/` — Outputs from dataset preparation stages.
+- `results/experiments/` — Outputs from the four research experiment stages.
+- `results/reporting/tables/` — Generated research tables in CSV format.
+- `results/reporting/figures/` — Generated research figures in PNG format.
 - `results/models/` — Saved trained models and calibration artifacts.
-- `results/audits/` — Audit outputs.
+- `results/audits/` — Outputs from raw-data and other audit scripts.
 
 ## Reproducibility
 

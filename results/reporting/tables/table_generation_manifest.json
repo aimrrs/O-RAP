@@ -1,0 +1,41 @@
+{
+  "description": "O-RAP final IEEE results tables",
+  "source_files": {
+    "model_comparison": {
+      "path": "results/experiments/05_model_comparison/model_comparison.csv",
+      "sha256": "e13f50f9d012b6434036133eae15304555de8588bfa2a1afe66dc336f6dac760"
+    },
+    "orbital_metrics": {
+      "path": "results/experiments/06_orbital_only_analysis/orbital_only_calibration_metrics.csv",
+      "sha256": "cfb07867980711008d444cdfc930d87fbe967c9781e97922d48e382a3df6d86e"
+    },
+    "loso": {
+      "path": "results/experiments/07_loso_evaluation/loso_by_satellite.csv",
+      "sha256": "dbd69798dca6d48a5bfcf8e2f7cf574738a5e87e1e55e630c7e1d459489ed5cf"
+    },
+    "loso_pooled": {
+      "path": "results/experiments/07_loso_evaluation/loso_pooled_metrics.json",
+      "sha256": "91447628c3b2b4a2f88403b35dd1b41c0e0b8e5e9c350980a8bd97ad93a40c9a"
+    },
+    "threshold": {
+      "path": "results/experiments/08_threshold_sensitivity/threshold_sensitivity_summary.csv",
+      "sha256": "e5ed86d44cdaae35edf98771be4aec8d4a822197788f560e281cff4227bf9d8f"
+    },
+    "splits": {
+      "path": "results/dataset/03_chronological_splitting/split_summary.csv",
+      "sha256": "8b3e99ee4bbefea1f2d8eaa678c26f171f6e66fda875f1bc0b89f513566f286a"
+    },
+    "boundary_excluded": {
+      "path": "results/dataset/03_chronological_splitting/boundary_excluded_pairs.csv",
+      "sha256": "41d130932fdc8404b5b1cf882ab466eb605f70697ef7a3a2d1ffb54b3eec9646"
+    }
+  },
+  "generated_tables": [
+    "table_01_dataset_split.csv",
+    "table_02_model_comparison.csv",
+    "table_03_orbital_calibration.csv",
+    "table_04_loso_satellite.csv",
+    "table_05_loso_pooled.csv",
+    "table_06_threshold_sensitivity.csv"
+  ]
+}

@@ -1,11 +1,15 @@
+
 #!/usr/bin/env python3
 
 """
-O-RAP: Sequential Research Experiment Runner
+O-RAP: Sequential Research Pipeline Runner
 
-Executes experiment stages 01–10 in dependency order.
+Executes all ten pipeline stages in dependency order:
+    01–04: Dataset Preparation
+    05–08: Research Experiments
+    09–10: Reporting
 
-Run from any directory:
+Run from the repository root:
     python src/run_all_experiments.py
 
 Uses the Python interpreter that launches this script.
@@ -20,52 +24,51 @@ from datetime import datetime
 
 
 ROOT = Path(__file__).resolve().parents[1]
-EXPERIMENT_DIR = ROOT / "src" / "experiments"
 
 STAGES = [
-    ("01", "Dataset Construction", "01_dataset_construction.py"),
-    ("02", "Metadata Correction", "02_metadata_correction.py"),
-    ("03", "Chronological Splitting", "03_chronological_splitting.py"),
-    ("04", "Feature Extraction", "04_feature_extraction.py"),
-    ("05", "Model Comparison", "05_model_comparison.py"),
-    ("06", "Orbital-Only Analysis", "06_orbital_only_analysis.py"),
-    ("07", "LOSO Evaluation", "07_loso_evaluation.py"),
-    ("08", "Threshold Sensitivity", "08_threshold_sensitivity.py"),
-    ("09", "Research Table Generation", "09_generate_research_tables.py"),
-    ("10", "Research Figure Generation", "10_generate_research_figures.py"),
+    ("01", "Dataset Construction", "Dataset Preparation", "src/dataset/01_dataset_construction.py"),
+    ("02", "Metadata Correction", "Dataset Preparation", "src/dataset/02_metadata_correction.py"),
+    ("03", "Chronological Splitting", "Dataset Preparation", "src/dataset/03_chronological_splitting.py"),
+    ("04", "Feature Extraction", "Dataset Preparation", "src/dataset/04_feature_extraction.py"),
+    ("05", "Model Comparison", "Research Experiments", "src/experiments/05_model_comparison.py"),
+    ("06", "Orbital-Only Analysis", "Research Experiments", "src/experiments/06_orbital_only_analysis.py"),
+    ("07", "LOSO Evaluation", "Research Experiments", "src/experiments/07_loso_evaluation.py"),
+    ("08", "Threshold Sensitivity", "Research Experiments", "src/experiments/08_threshold_sensitivity.py"),
+    ("09", "Research Table Generation", "Reporting", "src/reporting/09_generate_research_tables.py"),
+    ("10", "Research Figure Generation", "Reporting", "src/reporting/10_generate_research_figures.py"),
 ]
 
 
 def main():
     print("=" * 76)
-    print("O-RAP — SEQUENTIAL EXPERIMENT RUNNER")
+    print("O-RAP — SEQUENTIAL RESEARCH PIPELINE RUNNER")
     print("=" * 76)
     print(f"Repository : {ROOT}")
     print(f"Python     : {sys.executable}")
     print(f"Started    : {datetime.now().astimezone().isoformat(timespec='seconds')}")
     print("=" * 76)
 
-    # Validate all scripts before starting any experiment.
     missing = [
-        filename
-        for _, _, filename in STAGES
-        if not (EXPERIMENT_DIR / filename).is_file()
+        (number, ROOT / relative_path)
+        for number, _, _, relative_path in STAGES
+        if not (ROOT / relative_path).is_file()
     ]
 
     if missing:
-        print("\nERROR: Required experiment scripts are missing:")
-        for filename in missing:
-            print(f"  - {filename}")
+        print("\nERROR: Required pipeline scripts are missing:")
+        for number, path in missing:
+            print(f"  Stage {number}: {path.relative_to(ROOT)}")
         return 1
 
     results = []
     overall_start = time.perf_counter()
 
-    for number, name, filename in STAGES:
-        script = EXPERIMENT_DIR / filename
+    for number, name, phase, relative_path in STAGES:
+        script = ROOT / relative_path
 
         print("\n" + "=" * 76)
         print(f"STARTING STAGE {number}: {name}")
+        print(f"Phase : {phase}")
         print(f"Script: {script.relative_to(ROOT)}")
         print("=" * 76, flush=True)
 
@@ -89,11 +92,9 @@ def main():
                 print(f"Duration : {duration:.2f} seconds")
                 print("Execution stopped. Later stages were not started.")
                 print("!" * 76)
-
                 break
 
             results.append((number, name, "SUCCESS", duration))
-
             print(f"\nSTAGE {number} COMPLETED in {duration:.2f} seconds.")
 
         except KeyboardInterrupt:
@@ -111,7 +112,7 @@ def main():
     total_duration = time.perf_counter() - overall_start
 
     print("\n" + "=" * 76)
-    print("O-RAP EXPERIMENT EXECUTION SUMMARY")
+    print("O-RAP PIPELINE EXECUTION SUMMARY")
     print("=" * 76)
 
     for number, name, status, duration in results:

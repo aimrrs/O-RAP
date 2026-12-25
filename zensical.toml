@@ -1,0 +1,43 @@
+[project]
+site_name = "O-RAP Documentation"
+site_description = "Technical documentation for the O-RAP research project."
+repo_url = "https://github.com/aimrrs/O-RAP"
+docs_dir = "docs"
+site_dir = "site"
+
+nav = [
+    { "Home" = "index.md" },
+    { "Dataset" = "data.md" },
+    { "Methodology" = "methodology.md" },
+    { "Experiments" = "experiments.md" },
+    { "Results" = "results.md" },
+    { "Software" = "software.md" },
+    { "Reproducibility" = "reproducibility.md" },
+]
+
+extra_javascript = [
+    "javascripts/mathjax.js",
+    "https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js",
+]
+
+extra_css = [
+    "stylesheets/extra.css",
+]
+
+[project.markdown_extensions]
+pymdownx.arithmatex.generic = true
+
+[project.theme]
+variant = "modern"
+language = "en"
+
+features = [
+    "navigation.sections",
+    "navigation.footer",
+    "navigation.top",
+    "search.highlight",
+    "content.code.copy",
+]
+
+[project.extra]
+generator = false

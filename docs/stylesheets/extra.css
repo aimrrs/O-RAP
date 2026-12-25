@@ -1,0 +1,14 @@
+/* Centre all Markdown tables */
+.md-typeset__table {
+    width: 100%;
+    text-align: center;
+}
+
+.md-typeset__table table,
+article table:not([class]) {
+    display: table !important;
+    width: max-content;
+    max-width: 100%;
+    margin-left: auto !important;
+    margin-right: auto !important;
+}
