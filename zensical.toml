@@ -1,6 +1,7 @@
 [project]
 site_name = "O-RAP Documentation"
 site_description = "Technical documentation for the O-RAP research project."
+site_url = "https://aimrrs.github.io/O-RAP/"
 repo_url = "https://github.com/aimrrs/O-RAP"
 docs_dir = "docs"
 site_dir = "site"
