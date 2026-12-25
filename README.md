@@ -11,9 +11,11 @@ The research evaluates whether orbital characteristics can help estimate the ris
 | Component | Description |
 |---|---|
 | Satellites | 14 |
-| Dataset | 242,575 consecutive TLE pairs |
-| Positive labels | 19,827 |
-| Negative labels | 222,748 |
+| Constructed pairs | 242,575 consecutive TLE pairs |
+| Boundary-crossing pairs excluded | 28 |
+| Retained pairs | 242,547 |
+| Retained positive labels (>1 km) | 19,825 |
+| Retained negative labels (≤1 km) | 222,722 |
 | Orbit propagation | SGP4 |
 | Reference frame | TEME |
 | Primary threshold | 1 km |
@@ -116,3 +118,7 @@ The framework is intended for research into TLE-derived prediction disagreement.
 ## Citation
 
 If you use this work, please cite the O-RAP research paper. Publication details will be added when available.
+
+## Acknowledgement
+
+AI tools, including ChatGPT, were used as supporting aids during project development and documentation. All research decisions, implementation, and final content were reviewed by the project authors.

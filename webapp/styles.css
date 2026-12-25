@@ -4,3 +4,203 @@
 @media(max-width:600px){.site-header{height:68px;padding:0 18px}.brand-mark{width:31px;height:31px}.main-nav{gap:17px}.main-nav a{font-size:11px}.brand small{font-size:9px}main{padding:0 18px}.hero{display:block;min-height:0;position:relative}.hero-copy{padding:53px 0 46px;position:relative;z-index:1}.hero h1,.page-intro h1{font-size:40px}.hero-intro{font-size:13px;max-width:320px}.orbit-art{position:absolute;right:-106px;bottom:-23px;opacity:.42;transform:scale(.64);transform-origin:center}.section-heading{display:block;padding-top:24px}.section-aside{margin-top:8px;line-height:1.5}.input-card{padding:19px 17px}.feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.result-column{grid-template-columns:1fr}.result-card{min-height:255px}.research-lead{grid-template-columns:1fr}.metric-card{padding:14px}.metric-value{font-size:22px}.model-panel,.satellite-panel,.caution-panel{padding:17px}.model-row{grid-template-columns:118px 1fr 48px;gap:7px}.model-name{font-size:9px}.small-table{font-size:9px}.small-table th{font-size:7px}.small-table td{padding:8px 5px}.about-grid{grid-template-columns:1fr}.about-wide{grid-column:auto}.simple-flow{gap:7px;font-size:8px;justify-content:space-between}.version-card{align-items:flex-start}.site-footer{padding:16px 18px 20px;gap:12px;font-size:8px}.site-footer span:last-child{text-align:right}.page-intro{padding:52px 0 27px}.page-intro>p:last-child{font-size:13px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
 .tle-label{margin-top:17px}.tle-label span{color:var(--muted);font-weight:400}.tle-input{display:block;width:100%;min-height:91px;resize:vertical;padding:12px;border:1px solid #dce3dc;border-radius:3px;background:#fbfcfa;color:var(--ink);font-family:var(--mono);font-size:11px;line-height:1.7;white-space:pre;overflow-x:auto;outline:none}.tle-input:focus{border-color:var(--green)}.model-details{border:1px solid var(--line);background:var(--white);border-radius:5px;padding:19px 21px}.model-details[hidden]{display:none}.model-details h3{font-size:15px;font-weight:500;margin:0 0 13px}.details-list{margin:0}.details-row{display:grid;grid-template-columns:105px 1fr;gap:10px;padding:9px 0;border-top:1px solid #eff2ef;font-size:10px;line-height:1.5}.details-row dt{color:#78837a}.details-row dd{margin:0;color:#46544a}.details-caveat{margin:11px 0 0;font-size:9px;color:#758078;line-height:1.6}.result-table-wrap{overflow-x:auto}.research-overview{margin-bottom:13px}.research-summary h2{font-size:18px}.research-summary p:last-child{font-size:12px;line-height:1.7;color:var(--muted);margin-bottom:0}
+
+
+/* =====================================
+   RESEARCH PAGE — READABILITY IMPROVEMENTS
+   ===================================== */
+
+/* Main research summary */
+.research-content .research-summary {
+    padding: 26px;
+}
+
+.research-content .research-summary h2,
+.research-content .panel-title {
+    font-size: 20px;
+}
+
+.research-content .research-summary p {
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+/* Metric cards */
+.research-content .metric-label,
+.research-content .panel-kicker {
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.research-content .metric-value {
+    font-size: 29px;
+}
+
+.research-content .metric-note {
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+/* Model comparison */
+.research-content .model-row {
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.research-content .model-score {
+    font-size: 12px;
+}
+
+.research-content .subnote {
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+/* Tables */
+.research-content .small-table {
+    font-size: 12px;
+}
+
+.research-content .small-table th {
+    font-size: 10px;
+    line-height: 1.5;
+    padding: 11px 8px;
+}
+
+.research-content .small-table td {
+    font-size: 12px;
+    line-height: 1.6;
+    padding: 11px 8px;
+}
+
+.research-content .small-table td:not(:first-child) {
+    font-size: 11px;
+}
+
+.research-content .model-panel > h3 {
+    margin: 22px 0 9px;
+}
+
+/* Panel notes and conclusions */
+.research-content .panel-note {
+    font-size: 11px;
+}
+
+.research-content .caution-panel h2 {
+    font-size: 16px;
+}
+
+.research-content .caution-panel p {
+    font-size: 13px;
+    line-height: 1.8;
+    max-width: none;
+}
+
+/* Mobile readability */
+@media (max-width: 600px) {
+    .research-content .research-summary p {
+        font-size: 13px;
+    }
+
+    .research-content .metric-label,
+    .research-content .panel-kicker {
+        font-size: 10px;
+    }
+
+    .research-content .metric-value {
+        font-size: 25px;
+    }
+
+    .research-content .metric-note {
+        font-size: 10px;
+    }
+
+    .research-content .model-row {
+        font-size: 11px;
+    }
+
+    .research-content .model-score {
+        font-size: 11px;
+    }
+
+    .research-content .small-table th {
+        font-size: 9px;
+    }
+
+    .research-content .small-table td,
+    .research-content .small-table td:not(:first-child) {
+        font-size: 10px;
+    }
+
+    .research-content .caution-panel p {
+        font-size: 12px;
+    }
+}
+
+.page-intro > p:last-child,
+.about-card p {
+    font-size: 16px;
+    line-height: 1.7;
+    color: #4f5b53;
+}
+
+.page-intro > p:last-child {
+    max-width: 100%;
+}
+
+.research-content p:not(.panel-kicker) {
+    font-size: 16px;
+    line-height: 1.7;
+    color: #4f5b53;
+}
+
+.research-content .panel-note,
+.research-content .metric-note,
+.research-content .model-score {
+    font-size: 13px;
+}
+
+.research-content .model-row {
+    font-size: 14px;
+}
+
+.research-content .small-table th {
+    font-size: 11px;
+}
+
+.research-content .small-table td,
+.research-content .small-table td:not(:first-child) {
+    font-size: 13px;
+}
+
+.research-content .model-panel > h3 {
+    margin-top: 18px;
+}
+
+@media (max-width: 600px) {
+    .page-intro > p:last-child,
+    .about-card p,
+    .research-content p:not(.panel-kicker) {
+        font-size: 15px;
+    }
+}
+
+.experiment-card {
+    margin-top: 16px;
+    padding: 20px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--white);
+}
+
+.experiment-card h3 {
+    margin: 0 0 10px;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+@media (max-width: 600px) {
+    .experiment-card {
+        padding: 15px;
+    }
+}

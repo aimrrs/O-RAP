@@ -1,6 +1,28 @@
 var paths = {prediction: '/', research: '/research', about: '/about'};
 var samples = [];
 
+async function fetchJson(url, options) {
+  var controller = typeof AbortController === 'function' ? new AbortController() : null;
+  var timeout = controller ? setTimeout(function () { controller.abort(); }, 15000) : null;
+  try {
+    var response = await fetch(url, controller ? Object.assign({}, options, {signal: controller.signal}) : options);
+    var data;
+    var text = await response.text();
+    try { data = text ? JSON.parse(text) : {}; }
+    catch (err) {
+      if (!response.ok) throw new Error('Request failed (' + response.status + ').');
+      throw new Error('The server returned invalid JSON.');
+    }
+    if (!response.ok) throw new Error(data.error || 'Request failed (' + response.status + ').');
+    return data;
+  } catch (err) {
+    if (err && err.name === 'AbortError') throw new Error('The request timed out.');
+    throw err;
+  } finally {
+    if (timeout) clearTimeout(timeout);
+  }
+}
+
 function renderPage(name, push) {
   if (!paths[name]) name = 'prediction';
   if (push && location.pathname !== paths[name]) history.pushState({}, '', paths[name]);
@@ -37,6 +59,19 @@ function showError(message) {
 }
 
 function showResult(result) {
+  if (!result || typeof result.probability !== 'number' || !Number.isFinite(result.probability) ||
+      result.probability < 0 || result.probability > 1 ||
+      typeof result.threshold !== 'number' || !Number.isFinite(result.threshold) ||
+      result.threshold < 0 || result.threshold > 1 ||
+      typeof result.flagged !== 'boolean' ||
+      !result.model_details || typeof result.model_details !== 'object' ||
+      typeof result.model_details.estimator !== 'string' ||
+      typeof result.model_details.calibration !== 'string' ||
+      typeof result.model_details.input_features !== 'number' ||
+      typeof result.model_details.training_data !== 'string' ||
+      typeof result.model_details.label !== 'string') {
+    throw new Error('The server returned an invalid prediction result.');
+  }
   var card = document.getElementById('result-card');
   card.className = 'result-card has-result';
   var pct = (result.probability * 100).toFixed(1), cutoff = (result.threshold * 100).toFixed(1);
@@ -56,9 +91,9 @@ function showResult(result) {
 async function loadSamples() {
   var select = document.getElementById('sample-select');
   try {
-    var response = await fetch('/api/satellites'), data = await response.json();
-    if (!response.ok) throw new Error(data.error || 'Could not load example TLE sets.');
+    var data = await fetchJson('/api/satellites');
     samples = data.satellites;
+    if (!Array.isArray(samples)) throw new Error('Could not load example TLE sets.');
     select.replaceChildren(new Option('Choose a project example…',''));
     samples.forEach(function (sample,index) { select.add(new Option(sample.name + ' · ' + sample.epoch,String(index))); });
   } catch (err) { select.replaceChildren(new Option('Project examples unavailable','')); var meta=document.getElementById('record-meta'); if(meta) meta.textContent=err.message; }
@@ -85,42 +120,213 @@ function makeTable(headers, rows) {
   var body=document.createElement('tbody');rows.forEach(function(row){var r=document.createElement('tr');row.forEach(function(v){r.append(textElement('td','',String(v)));});body.append(r);});table.append(body);wrap.append(table);return wrap;
 }
 
+
 function renderResearch(data) {
-  var root=document.getElementById('research-content');root.replaceChildren();
-  var overview=document.createElement('section');overview.className='research-summary research-overview';
-  overview.append(textElement('p','panel-kicker','STUDY AT A GLANCE'),textElement('h2','','From historical TLEs to a time-ordered evaluation'),textElement('p','','Pairs compare two consecutive, distinct element records at a shared epoch. The model uses only orbital features available in the source TLE.'));
+  var root = document.getElementById('research-content');
+  root.replaceChildren();
+
+  // 1. OVERALL FINDINGS
+  var overview = document.createElement('section');
+  overview.className = 'research-summary research-overview';
+
+  overview.append(
+    textElement('p', 'panel-kicker', 'OVERALL FINDINGS'),
+    textElement('h2', '', 'Assessing the reliability of satellite orbit predictions'),
+    textElement('p', '',
+      'O-RAP estimates the likelihood that two SGP4 positions derived from consecutive TLE records will disagree by more than the selected distance threshold. The study evaluates this approach across 14 satellites using chronological and unseen-satellite testing.'
+    )
+  );
   root.append(overview);
-  var splits=data.split_table, positive=splits.filter(function(r){return r.Partition!=='Boundary-excluded pairs';}).reduce(function(a,r){return a+Number(r.Positive);},0);
-  metricGrid(root,[['Satellites',String(data.dataset.satellites),'with historical GP records'],['Retained pairs',Number(data.dataset.pairs).toLocaleString(),data.dataset.boundary_excluded+' boundary-crossing pairs excluded'],['Positive labels',positive.toLocaleString(),'disagreement greater than 1 km'],['Model inputs',String(data.dataset.features),'orbital fields parsed from source TLE']]);
-  var sPanel=panel(root,'CHRONOLOGICAL DESIGN','How the data was split','Sorted by epoch for each satellite');
-  var purpose={Train:'Fit the estimator',Validation:'Calibrate probabilities and select cutoff',Test:'Evaluate later-period performance'};
-  sPanel.append(makeTable(['Partition','Pairs','Positive','Positive rate','Purpose'],splits.map(function(r){var excluded=r.Partition==='Boundary-excluded pairs';return [r.Partition,Number(r.Samples).toLocaleString(),excluded?'—':Number(r.Positive).toLocaleString(),excluded?'—':r['Positive rate'],purpose[r.Partition]||(excluded?'Crossing pairs removed to prevent split overlap':'')];})));
-  var t=data.test, threshold=data.test.threshold;
-  var tPanel=panel(root,'ORBITAL-ONLY CHRONOLOGICAL TEST','Performance on held-out later data',Number(t.samples).toLocaleString()+' test pairs · '+Number(t.positives).toLocaleString()+' positive');
-  metricGrid(tPanel,[['PR-AUC',n(t.pr_auc,4),'baseline prevalence '+n(t.positive_rate_percent/100,4)],['ROC-AUC',n(t.roc_auc,4),'ranking discrimination'],['F1',n(t.f1,4),'at validation cutoff '+n(threshold*100,2)+'%'],['Brier score',n(t.brier_score,4),'lower is better'],['Precision',n(t.precision*100,1)+'%','flagged pairs that were positive'],['Recall',n(t.recall*100,1)+'%','positive pairs that were flagged']]);
-  tPanel.append(textElement('p','subnote','The cutoff was selected on validation data to maximize F1 and then evaluated once on this later test set. PR-AUC should be compared with the positive-rate baseline.'));
-  var models=data.models.slice().sort(function(a,b){return Number(b['PR-AUC'])-Number(a['PR-AUC']);});
-  var mPanel=panel(root,'MODEL COMPARISON','Precision–recall performance','Same chronological test partition');
-  var max=Math.max.apply(null,models.map(function(r){return Number(r['PR-AUC']);})), list=document.createElement('div');list.className='model-list';
-  models.forEach(function(row,i){var item=document.createElement('div');item.className='model-row';var name=textElement('span','model-name',row.Model||row.model);var track=document.createElement('div');track.className='bar-track';var fill=document.createElement('div');fill.className='bar-fill '+(i===0?'best':'');fill.style.width=(Number(row['PR-AUC'])/max*100)+'%';track.append(fill);item.append(name,track,textElement('span','model-score',n(row['PR-AUC'],4)));list.append(item);});mPanel.append(list);
-  mPanel.append(textElement('p','subnote','Some compared models include record interval, which is only known after the newer TLE arrives. The live prediction uses the orbital-only model.'));
-  var cPanel=panel(root,'CALIBRATION','Probability calibration','Held-out chronological test set');
-  cPanel.append(makeTable(['Output','PR-AUC','ROC-AUC','Brier','Log loss','Precision','Recall','F1'],data.calibration.map(function(r){return [r.model,n(r.pr_auc,4),n(r.roc_auc,4),n(r.brier_score,4),n(r.log_loss,4),n(r.precision,4),n(r.recall,4),n(r.f1,4)];})));
-  cPanel.append(textElement('p','subnote','Platt scaling is fit on validation predictions. Better probability calibration can improve Brier score and log loss; the underlying ranking remains effectively unchanged.'));
-  var thPanel=panel(root,'LABEL SENSITIVITY','Results at different disagreement thresholds','Same test cases; label definition changes');
-  thPanel.append(makeTable(['Label threshold','Positive','Prevalence','PR-AUC baseline','PR-AUC','ROC-AUC','F1'],data.thresholds.map(function(r){return [r['Label threshold'],Number(r.Positive).toLocaleString(),r.Prevalence,r['PR-AUC baseline'],r['PR-AUC'],r['ROC-AUC'],r.F1];})));
-  var loso=data.loso, lPanel=panel(root,'GENERALIZATION','Leave-one-satellite-out evaluation','Each fold holds out one satellite');
-  metricGrid(lPanel,[['Held-out samples',Number(loso.samples).toLocaleString(),'across held-out folds'],['Raw PR-AUC',n(loso.raw_pr_auc,4),'pooled ranking score'],['Raw ROC-AUC',n(loso.raw_roc_auc,4),'pooled ranking score'],['Calibrated Brier',n(loso.calibrated_brier_score,4),'per-fold calibration'],['Calibrated log loss',n(loso.calibrated_log_loss,4),'per-fold calibration'],['Calibrated F1',n(loso.calibrated_f1,4),'fold-specific cutoffs']]);
-  lPanel.append(textElement('p','subnote','Each held-out satellite fold has its own calibrator. Pooled calibrated ranking scores are not used to compare folds because fold-specific calibration can change score ordering.'));
-  var caveat=document.createElement('aside');caveat.className='caution-panel';caveat.append(textElement('h2','','How to interpret the results'),textElement('p','','The outcome is disagreement between two TLE-derived SGP4 positions, not independently measured physical orbit error. Performance varies by satellite, time period, label threshold, and decision cutoff. This research does not provide collision probability or operational safety advice.'));root.append(caveat);
+
+  var t = data.test;
+
+  metricGrid(root, [
+    ['Satellites studied', '14', 'Different satellite records'],
+    ['TLE pairs analysed', Number(data.dataset.pairs).toLocaleString(), 'After excluding boundary-crossing pairs'],
+    ['Orbital-only PR-AUC', n(t.pr_auc, 4), 'Main deployable model'],
+    ['Orbital-only ROC-AUC', n(t.roc_auc, 4), 'Later-period test performance'],
+    ['Calibrated Brier score', n(t.brier_score, 4), 'Lower is better'],
+    ['Calibrated log loss', n(t.log_loss, 4), 'Lower is better']
+  ]);
+
+  var findings = panel(root, 'MAIN TAKEAWAYS', 'What the results show');
+
+  findings.append(
+    textElement('p', 'subnote',
+      'The combined XGBoost model achieved the strongest ranking results in the model comparison (PR-AUC 0.3813; ROC-AUC 0.8621). However, it includes a retrospective time-interval feature that is not available when making a prediction from the source TLE.'
+    ),
+    textElement('p', 'subnote',
+      'The orbital-only XGBoost model uses information available from the source TLE and is therefore the model used by the website. It achieved PR-AUC 0.2990 and ROC-AUC 0.8245 on the chronological test set.'
+    ),
+    textElement('p', 'subnote',
+      'Probability calibration substantially improved the reliability of the orbital-only model’s probability estimates.'
+    )
+  );
+
+  // 2. DATASET INFORMATION
+  var datasetPanel = panel(root, 'DATASET INFORMATION', 'Data used in the study',
+    'Historical TLE records from 14 satellites');
+
+  var splits = data.split_table;
+  var retained = splits.filter(function (r) {
+    return r.Partition !== 'Boundary-excluded pairs';
+  });
+
+  var positives = retained.reduce(function (sum, r) {
+    return sum + Number(r.Positive);
+  }, 0);
+
+  var negatives = retained.reduce(function (sum, r) {
+    return sum + Number(r.Samples) - Number(r.Positive);
+  }, 0);
+
+  metricGrid(datasetPanel, [
+    ['Constructed pairs', '242,575', 'Before boundary exclusions'],
+    ['Excluded pairs', Number(data.dataset.boundary_excluded).toLocaleString(), 'Boundary-crossing pairs'],
+    ['Retained pairs', Number(data.dataset.pairs).toLocaleString(), 'Used in the dataset'],
+    ['Positive labels', positives.toLocaleString(), 'Disagreement greater than 1 km'],
+    ['Negative labels', negatives.toLocaleString(), 'Disagreement at or below 1 km'],
+    ['Input features', String(data.dataset.features), 'Orbital features from the source TLE']
+  ]);
+
+  datasetPanel.append(
+    textElement('h3', '', 'Satellites included'),
+    textElement('p', 'subnote',
+      'AQUA, AURA, COSMO-SKYMED 1, DMSP 5D-3 F16, ISS (ZARYA), LANDSAT 8, METOP-A, NOAA-19, NOAA-20, RADARSAT-2, SENTINEL-2A, SUOMI NPP, TERRA and TERRASAR-X.'
+    ),
+    textElement('h3', '', 'Dataset split')
+  );
+
+  datasetPanel.append(makeTable(
+    ['Partition', 'Samples', 'Positive labels', 'Positive rate'],
+    splits.map(function (r) {
+      var excluded = r.Partition === 'Boundary-excluded pairs';
+      return [
+        r.Partition,
+        Number(r.Samples).toLocaleString(),
+        excluded ? '—' : Number(r.Positive).toLocaleString(),
+        excluded ? '—' : r['Positive rate']
+      ];
+    })
+  ));
+
+  datasetPanel.append(
+    textElement('p', 'subnote',
+      'The retained data was divided chronologically into 70% training, 15% validation and 15% testing. This preserves the time order of the records and keeps boundary-crossing pairs out of the evaluation.'
+    ),
+    textElement('p', 'subnote',
+      'A positive label means that the two TLE-derived SGP4 positions disagree by more than 1 km at the newer TLE epoch. It is a study-defined comparison, not an independently measured physical orbit error.'
+    )
+  );
+
+  // 3. EXPERIMENTS AND RESULTS
+  var experiments = panel(root, 'EXPERIMENTS AND RESULTS',
+    'What was tested and what was found');
+  function experimentCard(title, aim) {
+    var card = document.createElement('section');
+    card.className = 'experiment-card';
+    card.append(
+      textElement('h3', '', title),
+      textElement('p', 'subnote', aim)
+    );
+    experiments.append(card);
+    return card;
+  }
+
+  var modelRows = data.models.map(function (r) {
+    return [
+      r.Model || r.model,
+      n(r['PR-AUC'], 4),
+      n(r['ROC-AUC'], 4),
+      n(r.F1, 4)
+    ];
+  });
+
+  var modelComparison = experimentCard(
+    'Experiment 1 — Model comparison',
+    'Aim: Compare different model configurations and determine whether orbital information improves the identification of large TLE disagreements.'
+  );
+  modelComparison.append(
+    makeTable(['Model', 'PR-AUC', 'ROC-AUC', 'F1'], modelRows),
+    textElement('p', 'subnote',
+      'Finding: Combined XGBoost achieved the best ranking performance. The orbital-only model was selected for the website because its inputs are available at prediction time.'
+    )
+  );
+
+  var calibration = experimentCard(
+    'Experiment 2 — Probability calibration',
+    'Aim: Improve how closely the model’s predicted probabilities match the observed frequency of positive labels.'
+  );
+  calibration.append(
+    makeTable(['Measure', 'Before calibration', 'After calibration'], [
+      ['Brier score', '0.3108', '0.0720'],
+      ['Log loss', '0.8869', '0.2424']
+    ]),
+    textElement('p', 'subnote',
+      'Finding: Calibration substantially improved probability quality while preserving the ranking performance of the orbital-only model.'
+    )
+  );
+
+  var loso = data.loso;
+  var generalization = experimentCard(
+    'Experiment 3 — Unseen-satellite evaluation',
+    'Aim: Test whether the model can generalize to a satellite that was not included in its training or validation data.'
+  );
+
+  metricGrid(generalization, [
+    ['Held-out samples', Number(loso.samples).toLocaleString(), 'Across satellite test folds'],
+    ['PR-AUC', n(loso.raw_pr_auc, 4), 'Pooled raw predictions'],
+    ['ROC-AUC', n(loso.raw_roc_auc, 4), 'Pooled raw predictions'],
+    ['Brier score', n(loso.calibrated_brier_score, 4), 'Fold-calibrated probabilities'],
+    ['Log loss', n(loso.calibrated_log_loss, 4), 'Fold-calibrated probabilities']
+  ]);
+
+  generalization.append(textElement('p', 'subnote',
+    'Finding: Results varied substantially between satellites. This shows that performance on previously unseen satellites remains a challenge.'
+  ));
+
+  var thresholds = experimentCard(
+    'Experiment 4 — Different disagreement thresholds',
+    'Aim: Examine how changing the distance used to define a positive label affects model performance.'
+  );
+  thresholds.append(
+    makeTable(['Threshold', 'Positive samples', 'Prevalence', 'PR-AUC', 'ROC-AUC'],
+      data.thresholds.map(function (r) {
+        return [
+          r['Label threshold'],
+          Number(r.Positive).toLocaleString(),
+          r.Prevalence,
+          r['PR-AUC'],
+          r['ROC-AUC']
+        ];
+      })
+    ),
+    textElement('p', 'subnote',
+      'Finding: PR-AUC decreased as the disagreement threshold increased from 1 km to 5 km and 10 km. The stricter thresholds produced fewer positive samples and were more difficult to identify.'
+    )
+  );
+
+  // CONCLUSION
+  var conclusion = document.createElement('aside');
+  conclusion.className = 'caution-panel';
+
+  conclusion.append(
+    textElement('h2', '', 'Overall conclusion'),
+    textElement('p', '',
+      'The results demonstrate that orbital features from TLE records can help estimate the likelihood of large disagreements between SGP4 predictions. Probability calibration improves the quality of these estimates, while unseen-satellite testing highlights challenges in generalization. The study evaluates TLE-derived disagreement, not actual orbit error, collision probability or operational safety.'
+    )
+  );
+
+  root.append(conclusion);
 }
 
-async function loadResearch(){try{var r=await fetch('/api/research'),d=await r.json();if(!r.ok)throw new Error(d.error||'Could not load research files.');renderResearch(d);}catch(e){document.getElementById('research-content').textContent=e.message;}}
+
+async function loadResearch(){try{var d=await fetchJson('/api/research');renderResearch(d);}catch(e){document.getElementById('research-content').textContent=e.message||'Could not load research files.';}}
 
 document.addEventListener('DOMContentLoaded',function(){
   window.addEventListener('popstate',function(){renderPage(pageFromPath(),false);});
-  document.querySelectorAll('[data-page-link],.brand,.page-footer a').forEach(function(link){link.addEventListener('click',function(e){var url=new URL(link.href,location.origin);if(url.origin!==location.origin)return;e.preventDefault();renderPage(url.pathname==='/research'?'research':url.pathname==='/about'?'about':'prediction',true);});});
+  document.querySelectorAll('[data-page-link],.brand,.page-footer a').forEach(function(link){link.addEventListener('click',function(e){if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;var url=new URL(link.href,location.origin);if(url.origin!==location.origin)return;e.preventDefault();renderPage(url.pathname==='/research'?'research':url.pathname==='/about'?'about':'prediction',true);});});
   renderPage(pageFromPath(),false);loadSamples();loadResearch();
-  document.getElementById('sample-select').addEventListener('change',function(e){var sample=samples[Number(e.target.value)];if(!sample)return;document.getElementById('tle-input').value=sample.tle;var meta=document.getElementById('record-meta');if(meta)meta.textContent=sample.name+' · source epoch '+sample.epoch;});
-  document.getElementById('prediction-form').addEventListener('submit',async function(e){e.preventDefault();var button=e.currentTarget.querySelector('button[type="submit"]');button.disabled=true;button.querySelector('span').textContent='Estimating…';try{var r=await fetch('/api/predict',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tle:document.getElementById('tle-input').value})}),d=await r.json();if(!r.ok)throw new Error(d.error||'Prediction failed.');showResult(d);}catch(err){showError(err.message);}finally{button.disabled=false;button.querySelector('span').textContent='Estimate disagreement risk';}});
+  document.getElementById('sample-select').addEventListener('change',function(e){if(e.target.value===''){document.getElementById('tle-input').value='';var emptyMeta=document.getElementById('record-meta');if(emptyMeta)emptyMeta.textContent='';return;}var index=Number(e.target.value);var sample=Number.isInteger(index)?samples[index]:null;if(!sample)return;document.getElementById('tle-input').value=sample.tle;var meta=document.getElementById('record-meta');if(meta)meta.textContent=sample.name+' · source epoch '+sample.epoch;});
+  document.getElementById('prediction-form').addEventListener('submit',async function(e){e.preventDefault();var button=e.currentTarget.querySelector('button[type="submit"]');button.disabled=true;button.querySelector('span').textContent='Estimating…';try{var d=await fetchJson('/api/predict',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tle:document.getElementById('tle-input').value})});showResult(d);}catch(err){showError(err.message||'Prediction failed.');}finally{button.disabled=false;button.querySelector('span').textContent='Estimate disagreement risk';}});
 });
